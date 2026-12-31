@@ -1,7 +1,8 @@
 // Canvas y contexto del Canvas
 var canvas = document.getElementById("canvas");
 var contexto = canvas.getContext("2d");
-var escaladoMinimo = 1;
+var anchoBase = canvas.width;
+var altoBase = canvas.height;
 
 // Controles
 var controles = {};
@@ -26,19 +27,24 @@ function loop(){
     layer.dibujar();
 }
 
-// Cambio de escalado
-window.addEventListener('load', resize, false);
+// Mantener las coordenadas del juego al cambiar de tamaño o pantalla.
+window.addEventListener("resize", resize);
+resize();
 
 function resize() {
-    var escaladoAncho = parseFloat(window.innerWidth / canvas.width);
-    var escaladoAlto = parseFloat(window.innerHeight / canvas.height);
+    var escala = Math.min(window.innerWidth / anchoBase, window.innerHeight / altoBase);
+    var densidad = window.devicePixelRatio || 1;
+    var ancho = anchoBase * escala;
+    var alto = altoBase * escala;
 
-    escaladoMinimo = Math.min(escaladoAncho, escaladoAlto);
+    canvas.style.width = ancho + "px";
+    canvas.style.height = alto + "px";
+    canvas.width = Math.max(1, Math.round(ancho * densidad));
+    canvas.height = Math.max(1, Math.round(alto * densidad));
 
-    canvas.width = canvas.width*escaladoMinimo;
-    canvas.height = canvas.height*escaladoMinimo;
-
-    contexto.scale(escaladoMinimo,escaladoMinimo);
+    // Redimensionar el canvas restablece el contexto y activa el suavizado.
+    contexto.imageSmoothingEnabled = false;
+    contexto.setTransform(canvas.width / anchoBase, 0, 0, canvas.height / altoBase, 0, 0);
 }
 
 
