@@ -10,18 +10,52 @@ var efectos = {
     ataque : "",
 };
 
-function reproducirMusica(srcSoundtrack, loop) {
-    musicaAmbiente = new Audio(srcSoundtrack);
-    musicaAmbiente.loop = loop;
-    musicaAmbiente.play();
+var intentoMusica = 0;
+
+function cancelarReintento() {
+    window.removeEventListener("keydown", intentarReproduccion);
+    window.removeEventListener("click", intentarReproduccion);
+    window.removeEventListener("touchend", intentarReproduccion);
 }
+
+async function intentarReproduccion() {
+    cancelarReintento();
+    var intento = ++intentoMusica;
+    try {
+        await musicaAmbiente.play();
+    } catch (error) {
+        // La pista puede haber cambiado mientras play() estaba pendiente.
+        if (intento !== intentoMusica) return;
+        if (error.name === "NotAllowedError") {
+            window.addEventListener("keydown", intentarReproduccion);
+            window.addEventListener("click", intentarReproduccion);
+            window.addEventListener("touchend", intentarReproduccion);
+        } else {
+            console.error("No se pudo reproducir la música", error);
+        }
+    }
+}
+
+function reproducirMusica(srcSoundtrack, loop) {
+    // Conserva el reproductor autorizado al cambiar de pantalla.
+    if (!musicaAmbiente) musicaAmbiente = new Audio();
+    musicaAmbiente.src = srcSoundtrack;
+    musicaAmbiente.loop = loop;
+    intentarReproduccion();
+}
+
 function pararMusica() {
-    // musicaAmbiente.stop(); Ya no funciona, deprecated
-    // lo que hace stop es basicamente esto:
+    intentoMusica++;
+    cancelarReintento();
+    if (!musicaAmbiente) return;
     musicaAmbiente.pause();
     musicaAmbiente.currentTime = 0;
 }
-function reproducirEfecto( srcEfecto ) {
-    var efecto = new Audio( srcEfecto );
-    efecto.play();
+
+async function reproducirEfecto(srcEfecto) {
+    try {
+        await new Audio(srcEfecto).play();
+    } catch (error) {
+        if (error.name !== "NotAllowedError") console.error(error);
+    }
 }
