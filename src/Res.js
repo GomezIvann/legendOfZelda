@@ -79,17 +79,17 @@ var imagenes = {
 };
 
 var rutasImagenes = Object.values(imagenes);
-cargarImagenes(0);
 
-function cargarImagenes(indice){
-    cache[rutasImagenes[indice]] = new Image();
-    cache[rutasImagenes[indice]].src = rutasImagenes[indice];
-    cache[rutasImagenes[indice]].onload = function(){
-        if ( indice < rutasImagenes.length-1 ){
-            indice++;
-            cargarImagenes(indice);
-        } else {
-            iniciarJuego();
-        }
-    }
+function cargarImagen(ruta) {
+    return new Promise(function(resolve, reject) {
+        var imagen = new Image();
+        imagen.onload = function() {
+            cache[ruta] = imagen;
+            resolve();
+        };
+        imagen.onerror = function() {
+            reject(new Error("No se pudo cargar " + ruta));
+        };
+        imagen.src = ruta;
+    });
 }

@@ -21,7 +21,6 @@ function iniciarJuego() {
 }
 
 function loop(){
-    console.log("loop - ");
     layer.actualizar();
     layer.procesarControles();
     layer.dibujar();
@@ -41,3 +40,34 @@ function resize() {
 
     contexto.scale(escaladoMinimo,escaladoMinimo);
 }
+
+
+async function precargarJuego() {
+    var estado = document.createElement("div");
+    estado.setAttribute("role", "status");
+    estado.style.cssText = "position:fixed;inset:0;display:grid;place-content:center;background:#142b25;color:white;font:18px sans-serif;text-align:center";
+    document.body.appendChild(estado);
+    var progreso = document.createElement("span");
+    estado.appendChild(progreso);
+    var cargadas = 0;
+    progreso.textContent = "Cargando… 0%";
+    try {
+        await Promise.all(rutasImagenes.map(async function(ruta) {
+            await cargarImagen(ruta);
+            cargadas++;
+            progreso.textContent = "Cargando… " + Math.floor(100 * cargadas / rutasImagenes.length) + "%";
+        }));
+    } catch (error) {
+        console.error(error);
+        estado.textContent = error.message;
+        var boton = document.createElement("button");
+        boton.textContent = "Reintentar";
+        boton.onclick = function() { window.location.reload(); };
+        estado.appendChild(boton);
+        return;
+    }
+    estado.remove();
+    iniciarJuego();
+}
+
+precargarJuego();
